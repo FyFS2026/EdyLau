@@ -1,0 +1,24 @@
+Static review: prevent concurrent audio/video playback via active media event; stop resets position; notification title fallback. JS syntax checked. Android build and device behavior unverified. Existing WebView lifecycle limitation remains. No ZIP generated.
+
+Added dynamically registered AUDIO_BECOMING_NOISY receiver to pause active media on output disconnection; unregister on service destruction. Android runtime behavior not tested. No ZIP generated.
+Audio focus: added AudioFocusRequest after foreground promotion, pause on focus loss or duck request, release on pause/destruction. No automatic resume (prevents unwanted playback). WebView starts playback before service receives state; native focus is reactive, not a pre-play gate. Android build and device tests pending.
+
+Visual performance: cap canvas rendering near 30 fps during playback and 5 fps paused; skip MilkDrop rendering when hidden or paused; skip hidden range updates and avoid unchanged style writes; remove per-frame bass array allocation. JS syntax checked. Battery and visual quality require device tests. No ZIP generated.
+
+Library optimization: indexed lookup for playlists, restoration and ordering; Set membership for video playlists and saved order. JS syntax checked. Large-library runtime and DOM rendering still pending. No ZIP generated.
+
+Library display: initial 100 rows per music/video list; explicit +100 control, reset on playlist switch; playback still uses complete list. JS syntax checked; device UX and memory not measured. No ZIP generated.
+
+Localization pass 1: translated dynamic music list summary and default playlist label; refresh summary on language change. Dictionary cardinality and JS syntax checked. Remaining dynamic messages and device UI unverified. No ZIP generated.
+
+Localization pass 2: unsupported video format message translated into 14 languages; guard missing videoLast on fresh install. JS syntax checked. Runtime and remaining localization pending. No ZIP generated.
+
+MilkDrop audit: vendor assets absent in working tree; CI fetches pinned npm packages. Added concurrent initialization guard, empty preset check and retry after initialization failure. JS syntax and vendor shell syntax passed. Offline runtime and licenses not verified. No ZIP generated.
+
+Visual audit: skip canvas and MilkDrop rendering when visual panel is collapsed (except fullscreen); guard duplicate wake locks and release late requests after leaving visual mode. All inline JS blocks syntax checked. Device rendering and battery untested. No ZIP generated.
+
+MilkDrop packaging: added mandatory bundled license-file check and SHA256 manifest for vendor JS and package metadata. Shell syntax passed; packages absent locally, license terms and CI execution unverified. No ZIP generated.
+
+MilkDrop retry: cache successful script loads and remove failed script elements, allowing retry without duplicate successful loads. All inline JS syntax checked. npm registry lookup failed EAI_AGAIN for both pinned packages; Gradle and sdkmanager absent. No ZIP generated.
+
+RC17: removed MilkDrop UI, scripts, CSS and CI dependency installer; retained eight canvas modes and fullscreen. JS syntax, XML and YAML parsed. APK/AAB not compiled; device tests and complete localization pending.
