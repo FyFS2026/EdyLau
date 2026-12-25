@@ -1,0 +1,1 @@
+V22 HTML preserved and updated. All inline JS blocks passed node --check. Android source adapted for original URI sharing and document deletion with provider permissions. No Android build or device test performed. MP4 depends on WebView encoder; native transcoding not implemented. Existing legacy scripts and partial translations remain.
