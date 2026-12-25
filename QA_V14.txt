@@ -1,1 +1,0 @@
-V14: MediaSession and notification controls bridged to WebView. Service starts on playback. JS syntax checked. Android build and background playback not verified; WebView remains playback owner and task removal stops service.
