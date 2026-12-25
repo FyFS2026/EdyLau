@@ -1,0 +1,1 @@
+V18: index.html corregido, icono nuevo, borrado fisico (Native.deleteMedia). APK no compilado y sin pruebas en telefono.
