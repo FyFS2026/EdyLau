@@ -1,5 +1,0 @@
-V13 - auditoria estatica y endurecimiento WebView
-Base: V12, intacta.
-Cambios: bloqueo de recursos externos y navegacion no HTTPS/local; deshabilitado acceso directo file/content de WebView (el puente nativo sigue sirviendo referencias HTTPS); aislamiento del filtro MIME en escaneo de carpetas nativo; resultados de actividad ajenos al selector no cancelan su callback.
-Verificado: sintaxis de todos los scripts inline con Node; sintaxis shell del proveedor MilkDrop.
-Pendiente: compilacion Android, prueba de archivos y permisos, migracion de copias antiguas, traducciones dinamicas, licencias y funcionamiento MilkDrop, rendimiento. El servicio actual no garantiza reproduccion en segundo plano ni controles multimedia nativos. targetSdk 34 requiere revision antes de publicar. La biblioteca usa nombres como claves y puede omitir archivos homonimos. No se borran datos antiguos.
