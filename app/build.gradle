@@ -1,4 +1,4 @@
 plugins{id 'com.android.application' version '8.10.1'}
 android{namespace 'com.ficcionfantasia.edylau'
 compileSdk 36
-defaultConfig{applicationId 'com.ficcionfantasia.edylau';minSdk 29;targetSdk 36;versionCode 20;versionName '1.1-rc20'}}
+defaultConfig{applicationId 'com.ficcionfantasia.edylau';minSdk 29;targetSdk 36;versionCode 22;versionName '1.1-rc22'}}
