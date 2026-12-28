@@ -46,7 +46,7 @@ public class MainActivity extends Activity{
  @JavascriptInterface public void pickMedia(String kind,boolean folder){runOnUiThread(()->{if(mediaPicking)return;mediaPicking=true;folderMime="video".equals(kind)?"video/":"audio/";Intent i=folder?new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE):new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(folderMime+"*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);try{startActivityForResult(i,folder?11:10);}catch(Exception e){mediaPicking=false;}});}
  private WebResourceResponse mediaResponse(Uri url,WebResourceRequest request){
   try{
-   Uri u=originalUri(url);long size=-1;
+   Uri u=originalUri(url.toString());long size=-1;
    try(Cursor c=getContentResolver().query(u,new String[]{OpenableColumns.SIZE},null,null,null)){if(c!=null&&c.moveToFirst()&&!c.isNull(0))size=c.getLong(0);}
    String type=getContentResolver().getType(u);if(type==null)type="application/octet-stream";
    // Providers may use a seekable descriptor with a non-zero asset offset.
