@@ -75,6 +75,7 @@ public class MainActivity extends Activity{
  private void exitVideoFullscreen(){if(fullVideo==null)return;android.view.View view=fullVideo;fullVideo=null;android.view.ViewParent parent=view.getParent();if(parent instanceof android.view.ViewGroup)((android.view.ViewGroup)parent).removeView(view);web.setVisibility(android.view.View.VISIBLE);setRequestedOrientation(previousOrientation);WebChromeClient.CustomViewCallback cb=fullCallback;fullCallback=null;if(cb!=null)cb.onCustomViewHidden();immersive();}
  public void onBackPressed(){if(fullVideo!=null){exitVideoFullscreen();return;}moveTaskToBack(true);}
  @JavascriptInterface public void playbackState(String title, boolean playing, long position, long duration){runOnUiThread(()->{Intent i=new Intent(this,PlayService.class).putExtra("title",title).putExtra("playing",playing).putExtra("position",position).putExtra("duration",duration);try{if(playing){if(PlayService.running)startService(i);else startForegroundService(i);}else if(PlayService.running)startService(i);}catch(IllegalStateException|SecurityException e){android.util.Log.w("EdyLau","Media service unavailable",e);}});}
+ @JavascriptInterface public void playbackDiagnostic(String message){android.util.Log.d("EdyLau","WebView playback: "+message);}
  void mediaCommand(String command,long position){runOnUiThread(()->web.evaluateJavascript("window.nativeMediaCommand("+JSONObject.quote(command)+","+position+")",null));}
  protected void onDestroy(){PlayService.activity=null;stopService(new Intent(this,PlayService.class));web.destroy();super.onDestroy();}
 }
