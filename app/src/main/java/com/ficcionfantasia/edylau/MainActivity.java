@@ -67,17 +67,15 @@ public class MainActivity extends Activity{
    if(!valid||start>=size||end<start){fd.close();h.put("Content-Range","bytes */"+size);h.put("Content-Length","0");return new WebResourceResponse(type,null,416,"Range Not Satisfiable",h,new ByteArrayInputStream(new byte[0]));}
    InputStream in;
    try{in=fd.createInputStream();}catch(Exception e){fd.close();throw e;}
-   // For a regular file, seek directly relative to the asset offset. For pipes,
-   // use bounded reads rather than repeatedly reading one byte to reach the range.
-   try{long left=start;if(left>0&&fd.getStartOffset()==0&&fd.getDeclaredLength()<0&&in instanceof FileInputStream){try{((FileInputStream)in).getChannel().position(start);left=0;}catch(IOException ignored){}}
-    byte[] scratch=null;while(left>0){long n=in.skip(left);if(n<=0){if(scratch==null)scratch=new byte[32768];n=in.read(scratch,0,(int)Math.min(left,scratch.length));if(n<0)throw new EOFException("Media ended before range");}left-=n;}
-   }catch(Exception e){in.close();throw e;}
+   // WebView applies the Range skip itself: the stream must begin at byte 0
+   // of the file, otherwise the offset is applied twice and playback breaks.
    final long length=end-start+1;
-   InputStream bounded=new FilterInputStream(in){long remaining=length;
+   final long limit=end+1;
+   InputStream bounded=new FilterInputStream(in){long remaining=limit;
     @Override public int read()throws IOException{if(remaining<=0)return -1;int x=super.read();if(x<0)throw new EOFException("Incomplete media range");remaining--;return x;}
     @Override public int read(byte[] b,int off,int len)throws IOException{if(len==0)return 0;if(remaining<=0)return -1;int n=super.read(b,off,(int)Math.min((long)len,remaining));if(n<0)throw new EOFException("Incomplete media range");remaining-=n;return n;}
-    @Override public long skip(long n)throws IOException{long count=super.skip(Math.min(Math.max(0,n),remaining));remaining-=count;return count;}
-    @Override public int available()throws IOException{return (int)Math.min(Math.min((long)Integer.MAX_VALUE,remaining),super.available());}
+    @Override public long skip(long n)throws IOException{long want=Math.min(Math.max(0,n),remaining);if(want==0)return 0;long count=0;try{count=super.skip(want);}catch(IOException ignored){}if(count<=0){byte[] scratch=new byte[(int)Math.min(want,32768)];count=Math.max(0,super.read(scratch,0,scratch.length));}remaining-=count;return count;}
+    @Override public int available(){return (int)Math.min((long)Integer.MAX_VALUE,remaining);}
     @Override public boolean markSupported(){return false;}
    };
    h.put("Content-Length",Long.toString(length));if(partial)h.put("Content-Range","bytes "+start+"-"+end+"/"+size);
@@ -134,7 +132,7 @@ public class MainActivity extends Activity{
  @Override public void onWindowFocusChanged(boolean hasFocus){super.onWindowFocusChanged(hasFocus);if(hasFocus)immersive();}
  private void exitVideoFullscreen(){if(fullVideo==null)return;android.view.View view=fullVideo;fullVideo=null;android.view.ViewParent parent=view.getParent();if(parent instanceof android.view.ViewGroup)((android.view.ViewGroup)parent).removeView(view);web.setVisibility(android.view.View.VISIBLE);setRequestedOrientation(previousOrientation);WebChromeClient.CustomViewCallback cb=fullCallback;fullCallback=null;if(cb!=null)cb.onCustomViewHidden();immersive();}
  public void onBackPressed(){if(fullVideo!=null){exitVideoFullscreen();return;}web.evaluateJavascript("window.closeVisual?.() || false",result->{if(!"true".equals(result))moveTaskToBack(true);});}
- @JavascriptInterface public void playbackState(String title, boolean playing, long position, long duration){runOnUiThread(()->{Intent i=new Intent(this,PlayService.class).putExtra("title",title).putExtra("playing",playing).putExtra("position",position).putExtra("duration",duration);try{if(playing){if(PlayService.running)startService(i);else startForegroundService(i);}else if(PlayService.running)startService(i);}catch(IllegalStateException|SecurityException e){android.util.Log.w("EdyLau","Media service unavailable",e);}});}
+ @JavascriptInterface public void playbackState(String title, boolean playing, long position, long duration){runOnUiThread(()->{Intent i=new Intent(this,PlayService.class).putExtra("title",title).putExtra("playing",playing).putExtra("position",position).putExtra("duration",duration);try{if(playing)startForegroundService(i);else if(PlayService.running)startService(i);}catch(IllegalStateException|SecurityException e){android.util.Log.w("EdyLau","Media service unavailable",e);}});}
  @JavascriptInterface public void playbackDiagnostic(String message){android.util.Log.d("EdyLau","WebView playback: "+message);}
  void mediaCommand(String command,long position){runOnUiThread(()->{if(web!=null)web.evaluateJavascript("window.nativeMediaCommand("+JSONObject.quote(command)+","+position+")",null);});}
  protected void onDestroy(){PlayService.activity=null;stopService(new Intent(this,PlayService.class));if(web!=null){web.destroy();web=null;}super.onDestroy();}
